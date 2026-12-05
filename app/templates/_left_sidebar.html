@@ -1,0 +1,104 @@
+{% from '_macros.html' import render_avatar %}
+
+<aside class="left-sidebar">
+  <div class="left-sidebar-inner">
+    <a href="{{ url_for('main.feed') if current_user.is_authenticated else url_for('main.landing') }}" class="brand-lockup">
+      <span class="brand-mark"><i class="bi bi-feather"></i></span>
+      <span class="brand-text-stack">
+        <span class="brand-name font-editorial">Chatter Stream</span>
+        <span class="brand-sub">Social Stream</span>
+      </span>
+    </a>
+
+    <nav class="side-nav" aria-label="Main navigation">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.feed') }}" class="side-nav-link {% if request.endpoint == 'main.feed' %}active{% endif %}">
+          <span class="nav-icon-pill nav-pill-home">
+            <i class="bi bi-house{% if request.endpoint == 'main.feed' %}-fill{% endif %}"></i>
+          </span>
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('main.explore') }}" class="side-nav-link {% if request.endpoint == 'main.explore' %}active{% endif %}">
+          <span class="nav-icon-pill nav-pill-explore">
+            <i class="bi bi-compass{% if request.endpoint == 'main.explore' %}-fill{% endif %}"></i>
+          </span>
+          <span>Explore</span>
+        </a>
+        <a href="{{ url_for('notifications.list_notifications') }}" class="side-nav-link {% if request.endpoint == 'notifications.list_notifications' %}active{% endif %}">
+          <span class="nav-icon-pill nav-pill-notif">
+            <i class="bi bi-bell{% if request.endpoint == 'notifications.list_notifications' %}-fill{% endif %}"></i>
+          </span>
+          <span>Notifications</span>
+          {% if unread_notifications_count > 0 %}
+            <span class="side-badge" data-unread-badge>{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('messages.inbox') }}" class="side-nav-link {% if request.endpoint == 'messages.inbox' %}active{% endif %}">
+          <span class="nav-icon-pill nav-pill-msg">
+            <i class="bi bi-chat-dots{% if request.endpoint == 'messages.inbox' %}-fill{% endif %}"></i>
+          </span>
+          <span>Messages</span>
+          {% if unread_messages_count > 0 %}
+            <span class="side-badge side-badge-mint">{{ unread_messages_count }}</span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('main.bookmarks') }}" class="side-nav-link {% if request.endpoint == 'main.bookmarks' %}active{% endif %}">
+          <span class="nav-icon-pill nav-pill-bm">
+            <i class="bi bi-bookmark{% if request.endpoint == 'main.bookmarks' %}-fill{% endif %}"></i>
+          </span>
+          <span>Bookmarks</span>
+        </a>
+        <a href="{{ url_for('users.profile', username=current_user.username) }}" class="side-nav-link {% if request.endpoint == 'users.profile' and request.view_args.get('username') == current_user.username %}active{% endif %}">
+          <span class="nav-icon-pill nav-pill-profile">
+            <i class="bi bi-person{% if request.endpoint == 'users.profile' and request.view_args.get('username') == current_user.username %}-fill{% endif %}"></i>
+          </span>
+          <span>My Profile</span>
+        </a>
+        <a href="{{ url_for('main.settings') }}" class="side-nav-link {% if request.endpoint == 'main.settings' %}active{% endif %}">
+          <span class="nav-icon-pill nav-pill-settings">
+            <i class="bi bi-gear{% if request.endpoint == 'main.settings' %}-fill{% endif %}"></i>
+          </span>
+          <span>Settings</span>
+        </a>
+
+        <button type="button" class="btn btn-primary btn-block sidebar-create-btn" data-open-compose>
+          <i class="bi bi-plus-circle-fill"></i>
+          <span>Create Post</span>
+        </button>
+      {% else %}
+        <a href="{{ url_for('main.landing') }}" class="side-nav-link">
+          <span class="nav-icon-pill nav-pill-home"><i class="bi bi-house"></i></span>
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('main.explore') }}" class="side-nav-link {% if request.endpoint == 'main.explore' %}active{% endif %}">
+          <span class="nav-icon-pill nav-pill-explore"><i class="bi bi-compass-fill"></i></span>
+          <span>Explore</span>
+        </a>
+        <a href="{{ url_for('main.about') }}" class="side-nav-link">
+          <span class="nav-icon-pill nav-pill-profile"><i class="bi bi-info-circle"></i></span>
+          <span>About</span>
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-block mt-3">Sign In</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-block mt-2">Join Community</a>
+      {% endif %}
+    </nav>
+
+    {% if current_user.is_authenticated %}
+      <div class="sidebar-user-card">
+        <a href="{{ url_for('users.profile', username=current_user.username) }}" class="sidebar-user-info">
+          {{ render_avatar(current_user, 'sm') }}
+          <div class="sidebar-user-text">
+            <span class="sidebar-user-name">{{ current_user.full_name }}</span>
+            <span class="sidebar-user-handle">@{{ current_user.username }}</span>
+          </div>
+        </a>
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="icon-btn" title="Sign out" aria-label="Sign out">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</aside>

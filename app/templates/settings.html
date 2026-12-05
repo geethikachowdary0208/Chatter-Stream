@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_avatar %}
+
+{% block title %}Settings — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column">
+      <div class="mobile-topbar">
+        <a href="{{ url_for('main.feed') }}" class="brand-lockup">
+          <span class="brand-mark"><i class="bi bi-feather"></i></span>
+          <span class="brand-name font-editorial">Chatter Stream</span>
+        </a>
+      </div>
+
+      <header class="feed-header">
+        <div>
+          <span class="editorial-kicker">Account</span>
+          <h1 class="page-title font-editorial">Settings</h1>
+        </div>
+      </header>
+
+      <section class="editor-card">
+        <h2 class="subsection-title font-editorial">Profile Details</h2>
+        <form method="POST" action="{{ url_for('main.settings') }}" enctype="multipart/form-data" class="auth-form">
+          {{ form.hidden_tag() }}
+
+          <div class="avatar-upload-row">
+            {{ render_avatar(current_user, 'lg') }}
+            <div>
+              <label for="avatar" class="btn btn-outline btn-sm">
+                <i class="bi bi-camera"></i> Update Photo
+              </label>
+              {{ form.avatar(id='avatar', class='sr-only', accept='image/png,image/jpeg,image/gif,image/webp') }}
+              <p class="form-hint">PNG, JPG, GIF, or WebP up to 5 MB.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="full_name" class="form-label">Full Name</label>
+            {{ form.full_name(id='full_name', class='form-control') }}
+            {% for error in form.full_name.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" value="@{{ current_user.username }}" class="form-control" disabled>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="text" value="{{ current_user.email }}" class="form-control" disabled>
+          </div>
+
+          <div class="form-group">
+            <label for="bio" class="form-label">Bio</label>
+            {{ form.bio(id='bio', class='form-control', rows='3', maxlength='240') }}
+            {% for error in form.bio.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+
+          <div class="editor-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    {% include '_right_sidebar.html' %}
+  </div>
+{% endblock %}

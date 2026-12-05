@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_post_card %}
+
+{% block title %}Conversation by @{{ post.author.username }} — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell dashboard-shell-two-col">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column center-column-wide">
+      <header class="feed-header">
+        <a href="{{ url_for('main.feed') if current_user.is_authenticated else url_for('main.explore') }}" class="btn btn-ghost btn-sm">
+          <i class="bi bi-arrow-left"></i> Back to Stream
+        </a>
+        <span class="editorial-kicker">Thread</span>
+      </header>
+
+      {% set show_comments = True %}
+      {{ render_post_card(post, comment_form, current_user) }}
+    </main>
+  </div>
+{% endblock %}

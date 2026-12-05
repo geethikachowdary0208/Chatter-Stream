@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found — Chatter Stream{% endblock %}
+{% block content %}
+  <div class="error-page">
+    <div class="error-card">
+      <span class="editorial-kicker">404</span>
+      <h1 class="font-editorial">This thought seems to have wandered off.</h1>
+      <p>The page or post you&rsquo;re looking for doesn&rsquo;t exist or may have been removed.</p>
+      <a href="{{ url_for('main.feed') if current_user.is_authenticated else url_for('main.landing') }}" class="btn btn-primary">Return Home</a>
+    </div>
+  </div>
+{% endblock %}

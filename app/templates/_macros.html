@@ -1,0 +1,212 @@
+{% macro render_avatar(user, size='md') %}
+  {% if user.avatar_filename %}
+    <img
+      src="{{ url_for('static', filename='uploads/' + user.avatar_filename) }}"
+      alt="{{ user.full_name }}"
+      class="avatar avatar-{{ size }}"
+    >
+  {% else %}
+    <span
+      class="avatar avatar-fallback avatar-{{ size }}"
+      style="background-color: {{ user.accent_color or '#C94D35' }};"
+      aria-label="{{ user.full_name }}"
+    >{{ user.initials }}</span>
+  {% endif %}
+{% endmacro %}
+
+
+{% macro render_post_card(post, comment_form, current_user) %}
+  {% set is_editorial_quote = (not post.image_filename) and (post.content|length <= 165) %}
+  <article
+    class="post-card {% if is_editorial_quote %}post-card-editorial{% endif %}"
+    id="post-{{ post.id }}"
+    data-post-id="{{ post.id }}"
+  >
+    <div class="post-card-header">
+      <a href="{{ url_for('users.profile', username=post.author.username) }}" class="post-author-link">
+        {{ render_avatar(post.author, 'md') }}
+        <div class="post-author-meta">
+          <span class="post-author-name">{{ post.author.full_name }}</span>
+          <span class="post-author-subline">
+            <span class="post-author-handle">@{{ post.author.username }}</span>
+            <span>&middot;</span>
+            <time class="post-timestamp">{{ post.created_at|time_ago }}</time>
+          </span>
+        </div>
+      </a>
+
+      <div class="post-header-right">
+        <a href="{{ url_for('main.explore', category=post.category) }}" class="topic-badge topic-badge-{{ post.category }}">
+          {{ post.category }}
+        </a>
+        {% if current_user.is_authenticated and current_user.id == post.user_id %}
+          <div class="post-menu">
+            <button type="button" class="icon-btn" data-toggle-menu aria-label="Post options">
+              <i class="bi bi-three-dots"></i>
+            </button>
+            <div class="post-dropdown" hidden>
+              <a href="{{ url_for('posts.edit_post', post_id=post.id) }}" class="dropdown-item">
+                <i class="bi bi-pencil"></i> Edit post
+              </a>
+              <button
+                type="button"
+                class="dropdown-item dropdown-danger"
+                data-delete-url="{{ url_for('posts.delete_post', post_id=post.id) }}"
+              >
+                <i class="bi bi-trash3"></i> Delete post
+              </button>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="post-card-body">
+      <p class="post-content">{{ post.content }}</p>
+      {% if post.image_filename %}
+        <div class="post-media">
+          <img
+            src="{{ url_for('static', filename='uploads/' + post.image_filename) }}"
+            alt="Post attachment by {{ post.author.full_name }}"
+            class="post-image"
+            loading="lazy"
+          >
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="post-card-actions">
+      {% if current_user.is_authenticated %}
+        <button
+          type="button"
+          class="action-btn like-btn {% if post.is_liked_by(current_user) %}is-active{% endif %}"
+          data-like-url="{{ url_for('posts.toggle_like', post_id=post.id) }}"
+          aria-label="Like post"
+        >
+          <i class="bi {% if post.is_liked_by(current_user) %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+          <span class="action-count" data-like-count>{{ post.likes_count }}</span>
+        </button>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="action-btn" aria-label="Sign in to like">
+          <i class="bi bi-heart"></i>
+          <span class="action-count">{{ post.likes_count }}</span>
+        </a>
+      {% endif %}
+
+      <button
+        type="button"
+        class="action-btn comment-toggle-btn"
+        data-toggle-comments="{{ post.id }}"
+        aria-label="Toggle comments"
+      >
+        <i class="bi bi-chat"></i>
+        <span class="action-count" data-comment-count="{{ post.id }}">{{ post.comments_count }}</span>
+      </button>
+
+      {% if current_user.is_authenticated %}
+        <button
+          type="button"
+          class="action-btn repost-btn {% if post.is_reposted_by(current_user) %}is-active{% endif %}"
+          data-repost-url="{{ url_for('posts.toggle_repost', post_id=post.id) }}"
+          aria-label="Repost"
+        >
+          <i class="bi bi-repeat"></i>
+          <span class="action-count" data-repost-count>{{ post.reposts_count }}</span>
+        </button>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="action-btn" aria-label="Sign in to repost">
+          <i class="bi bi-repeat"></i>
+          <span class="action-count">{{ post.reposts_count }}</span>
+        </a>
+      {% endif %}
+
+      {% if current_user.is_authenticated %}
+        <button
+          type="button"
+          class="action-btn bookmark-btn {% if post.is_bookmarked_by(current_user) %}is-active{% endif %}"
+          data-bookmark-url="{{ url_for('posts.toggle_bookmark', post_id=post.id) }}"
+          aria-label="Bookmark post"
+        >
+          <i class="bi {% if post.is_bookmarked_by(current_user) %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+        </button>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="action-btn" aria-label="Sign in to bookmark">
+          <i class="bi bi-bookmark"></i>
+        </a>
+      {% endif %}
+
+      <button
+        type="button"
+        class="action-btn share-btn"
+        data-share-url="{{ url_for('posts.view_post', post_id=post.id, _external=True) }}"
+        aria-label="Copy link to post"
+        title="Copy post link"
+      >
+        <i class="bi bi-share"></i>
+      </button>
+    </div>
+
+    <!-- Inline Comments Section -->
+    <div class="comments-drawer" id="comments-drawer-{{ post.id }}" {% if not show_comments %}hidden{% endif %}>
+      <div class="comments-list" data-comments-list="{{ post.id }}">
+        {% for comment in post.comments %}
+          <div class="comment-item" id="comment-{{ comment.id }}">
+            <a href="{{ url_for('users.profile', username=comment.author.username) }}" class="comment-avatar-link">
+              {{ render_avatar(comment.author, 'sm') }}
+            </a>
+            <div class="comment-bubble">
+              <div class="comment-meta">
+                <a href="{{ url_for('users.profile', username=comment.author.username) }}" class="comment-author">
+                  {{ comment.author.full_name }}
+                </a>
+                <span class="comment-handle">@{{ comment.author.username }} &middot; {{ comment.created_at|time_ago }}</span>
+                {% if current_user.is_authenticated and current_user.id == comment.user_id %}
+                  <form
+                    action="{{ url_for('posts.delete_comment', comment_id=comment.id) }}"
+                    method="POST"
+                    class="inline-form comment-delete-form"
+                    data-ajax-delete-comment="{{ comment.id }}"
+                    data-post-id="{{ post.id }}"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="comment-delete-btn" title="Delete comment" aria-label="Delete comment">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+              <p class="comment-text">{{ comment.content }}</p>
+            </div>
+          </div>
+        {% else %}
+          <p class="comments-empty" data-empty-msg="{{ post.id }}">No replies yet. Start the conversation.</p>
+        {% endfor %}
+      </div>
+
+      {% if current_user.is_authenticated %}
+        <form
+          action="{{ url_for('posts.add_comment', post_id=post.id) }}"
+          method="POST"
+          class="comment-form"
+          data-ajax-comment="{{ post.id }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {{ render_avatar(current_user, 'sm') }}
+          <input
+            type="text"
+            name="content"
+            maxlength="280"
+            required
+            placeholder="Write a thoughtful reply..."
+            class="comment-input"
+          >
+          <button type="submit" class="btn btn-primary btn-xs">Reply</button>
+        </form>
+      {% else %}
+        <p class="comments-signin-note">
+          <a href="{{ url_for('auth.login') }}">Sign in</a> to join the conversation.
+        </p>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}

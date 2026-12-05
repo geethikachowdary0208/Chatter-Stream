@@ -1,0 +1,130 @@
+{% from '_macros.html' import render_avatar %}
+
+<aside class="right-sidebar">
+  <!-- Search -->
+  <form action="{{ url_for('main.explore') }}" method="GET" class="sidebar-search">
+    <i class="bi bi-search"></i>
+    <input
+      type="search"
+      name="q"
+      value="{{ query_str or '' }}"
+      placeholder="Search voices, tags &amp; ideas..."
+      aria-label="Search Chatter Stream"
+    >
+  </form>
+
+  <!-- Trending Conversations -->
+  <section class="sidebar-widget">
+    <div class="widget-header">
+      <h3 class="widget-title font-editorial">Trending Conversations</h3>
+      <a href="{{ url_for('main.explore') }}" class="widget-link">Explore all</a>
+    </div>
+    <div class="trending-list">
+      {% for topic, count in trending_topics %}
+        <a href="{{ url_for('main.explore', q=topic.lstrip('#')) }}" class="trending-item">
+          <span class="trending-rank">0{{ loop.index }}</span>
+          <span class="trending-tag">{{ topic }}</span>
+          <span class="trending-count">{{ count }} {{ 'post' if count == 1 else 'posts' }}</span>
+        </a>
+      {% else %}
+        <p class="widget-muted">Topics emerge as the community shares.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Suggested Voices -->
+  {% if suggested_users %}
+    <section class="sidebar-widget widget-suggested-pastel">
+      <div class="widget-header">
+        <h3 class="widget-title font-editorial">Suggested Voices</h3>
+      </div>
+      <div class="suggested-list">
+        {% for creator in suggested_users %}
+          <div class="suggested-item">
+            <a href="{{ url_for('users.profile', username=creator.username) }}" class="suggested-user">
+              {{ render_avatar(creator, 'sm') }}
+              <div class="suggested-meta">
+                <span class="suggested-name">{{ creator.full_name }}</span>
+                <span class="suggested-handle">@{{ creator.username }}</span>
+                {% if creator.bio %}
+                  <p class="suggested-bio">{{ creator.bio }}</p>
+                {% endif %}
+              </div>
+            </a>
+            {% if current_user.is_authenticated %}
+              <form
+                action="{{ url_for('users.toggle_follow', username=creator.username) }}"
+                method="POST"
+                data-ajax-follow="{{ creator.username }}"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-primary btn-xs follow-btn">Follow</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Popular Conversations -->
+  {% if popular_posts %}
+    <section class="sidebar-widget">
+      <div class="widget-header">
+        <h3 class="widget-title font-editorial">Popular Threads</h3>
+      </div>
+      <div class="popular-list">
+        {% for pop in popular_posts %}
+          <a href="{{ url_for('posts.view_post', post_id=pop.id) }}" class="popular-item">
+            <span class="popular-author">{{ pop.author.full_name }} &middot; @{{ pop.author.username }}</span>
+            <p class="popular-excerpt">{{ pop.content[:88] }}{% if pop.content|length > 88 %}...{% endif %}</p>
+            <span class="popular-stats">
+              <i class="bi bi-heart-fill"></i> {{ pop.likes_count }} &nbsp;&middot;&nbsp;
+              <i class="bi bi-chat-fill"></i> {{ pop.comments_count }}
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Community Activity -->
+  {% if stats %}
+    {% set max_stat = [stats.users_count, stats.posts_count, stats.interactions_count, 1]|max %}
+    <section class="sidebar-widget widget-editorial-tint">
+      <div class="widget-header">
+        <h3 class="widget-title font-editorial">Community Activity</h3>
+        <span class="editorial-kicker" style="margin-bottom: 0;">Live</span>
+      </div>
+      <div class="pulse-rows">
+        <div class="pulse-row">
+          <div class="pulse-row-head">
+            <span class="pulse-row-label">Active Voices</span>
+            <span class="pulse-row-num">{{ stats.users_count }}</span>
+          </div>
+          <div class="pulse-bar-track">
+            <div class="pulse-bar-fill" style="width: {{ ((stats.users_count / max_stat) * 100)|round|int }}%;"></div>
+          </div>
+        </div>
+        <div class="pulse-row">
+          <div class="pulse-row-head">
+            <span class="pulse-row-label">Published Thoughts</span>
+            <span class="pulse-row-num">{{ stats.posts_count }}</span>
+          </div>
+          <div class="pulse-bar-track">
+            <div class="pulse-bar-fill pulse-bar-mint" style="width: {{ ((stats.posts_count / max_stat) * 100)|round|int }}%;"></div>
+          </div>
+        </div>
+        <div class="pulse-row">
+          <div class="pulse-row-head">
+            <span class="pulse-row-label">Likes &amp; Replies</span>
+            <span class="pulse-row-num">{{ stats.interactions_count }}</span>
+          </div>
+          <div class="pulse-bar-track">
+            <div class="pulse-bar-fill pulse-bar-pink" style="width: {{ ((stats.interactions_count / max_stat) * 100)|round|int }}%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</aside>

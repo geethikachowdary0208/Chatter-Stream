@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Post — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell dashboard-shell-two-col">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column center-column-wide">
+      <header class="feed-header">
+        <div>
+          <span class="editorial-kicker">Revise</span>
+          <h1 class="page-title font-editorial">Edit post</h1>
+        </div>
+        <a href="{{ url_for('posts.view_post', post_id=post.id) }}" class="btn btn-ghost btn-sm">
+          <i class="bi bi-arrow-left"></i> Cancel
+        </a>
+      </header>
+
+      <section class="editor-card">
+        <form
+          method="POST"
+          action="{{ url_for('posts.edit_post', post_id=post.id) }}"
+          enctype="multipart/form-data"
+          class="composer-form"
+        >
+          {{ form.hidden_tag() }}
+
+          <div class="form-group">
+            <label for="content" class="form-label">Post Content</label>
+            <textarea
+              id="content"
+              name="content"
+              rows="4"
+              maxlength="280"
+              required
+              class="composer-textarea"
+              data-char-input
+            >{{ form.content.data or post.content }}</textarea>
+            {% for error in form.content.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+
+          {% if post.image_filename %}
+            <div class="existing-image-box">
+              <img src="{{ url_for('static', filename='uploads/' + post.image_filename) }}" alt="Current attachment" class="composer-preview-img">
+              <label class="checkbox-label mt-2">
+                {{ form.remove_image() }}
+                <span>Remove existing image</span>
+              </label>
+            </div>
+          {% endif %}
+
+          <div class="composer-preview-wrap" data-image-preview-wrap hidden>
+            <img src="" alt="New attachment preview" class="composer-preview-img" data-image-preview>
+            <button type="button" class="remove-preview-btn" data-remove-preview>
+              <i class="bi bi-x-lg"></i> Remove new photo
+            </button>
+          </div>
+
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <label class="tool-pill">
+                <i class="bi bi-image"></i>
+                <span>{{ 'Replace Photo' if post.image_filename else 'Add Photo' }}</span>
+                <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp" hidden data-image-input>
+              </label>
+              <select name="category" class="topic-select" aria-label="Post topic">
+                {% for cat in post_categories %}
+                  <option value="{{ cat }}" {% if (form.category.data or post.category) == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="composer-tools-right">
+              <span class="char-counter" data-char-counter>280</span>
+              <button type="submit" class="btn btn-primary btn-sm">Save Post</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Join Chatter Stream — Create Account{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block content %}
+  <div class="auth-shell">
+    <div class="auth-topbar">
+      <a href="{{ url_for('main.landing', landing=1) }}" class="brand-lockup">
+        <span class="brand-mark"><i class="bi bi-feather"></i></span>
+        <span class="brand-text-stack">
+          <span class="brand-name font-editorial">Chatter Stream</span>
+          <span class="brand-sub">Editorial</span>
+        </span>
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Already have an account?</a>
+    </div>
+
+    <main class="auth-main">
+      <div class="auth-card auth-card-wide">
+        <div class="auth-card-header">
+          <span class="editorial-kicker">Join the Community</span>
+          <h1 class="font-editorial">A little space for every thought.</h1>
+          <p>Claim your handle and start sharing ideas in under a minute.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="full_name" class="form-label">Full Name</label>
+              {{ form.full_name(id='full_name', class='form-control', placeholder='Elena Vance', autofocus=true) }}
+              {% for error in form.full_name.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="form-group">
+              <label for="username" class="form-label">Username</label>
+              {{ form.username(id='username', class='form-control', placeholder='elenavance') }}
+              {% for error in form.username.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            {{ form.email(id='email', class='form-control', placeholder='elena@example.com') }}
+            {% for error in form.email.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="password" class="form-label">Password</label>
+              {{ form.password(id='password', class='form-control', placeholder='Minimum 6 characters') }}
+              {% for error in form.password.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="form-group">
+              <label for="confirm_password" class="form-label">Confirm Password</label>
+              {{ form.confirm_password(id='confirm_password', class='form-control', placeholder='Repeat password') }}
+              {% for error in form.confirm_password.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Join the Community</button>
+        </form>
+
+        <div class="auth-footer-note">
+          Already part of the stream?
+          <a href="{{ url_for('auth.login') }}">Sign in instead</a>
+        </div>
+      </div>
+    </main>
+  </div>
+{% endblock %}

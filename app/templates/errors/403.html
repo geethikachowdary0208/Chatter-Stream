@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Access Denied — Chatter Stream{% endblock %}
+{% block content %}
+  <div class="error-page">
+    <div class="error-card">
+      <span class="editorial-kicker">403</span>
+      <h1 class="font-editorial">You don&rsquo;t have permission here.</h1>
+      <p>You can only edit or remove content that belongs to your own account.</p>
+      <a href="{{ url_for('main.feed') if current_user.is_authenticated else url_for('main.landing') }}" class="btn btn-primary">Return Home</a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_avatar %}
+
+{% block title %}Messages — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column">
+      <div class="mobile-topbar">
+        <a href="{{ url_for('main.feed') }}" class="brand-lockup">
+          <span class="brand-mark"><i class="bi bi-feather"></i></span>
+          <span class="brand-name font-editorial">Chatter Stream</span>
+        </a>
+      </div>
+
+      <header class="feed-header">
+        <div>
+          <span class="editorial-kicker">Direct Inbox</span>
+          <h1 class="page-title font-editorial">Messages</h1>
+          <p class="page-subtitle">Private one-to-one conversations with people in your network.</p>
+        </div>
+      </header>
+
+      <section class="messages-shell">
+        <!-- Contacts List -->
+        <aside class="messages-contacts" aria-label="Conversations">
+          <div class="messages-contacts-head">People</div>
+          {% for person in contacts %}
+            <a
+              href="{{ url_for('messages.inbox', user=person.username) }}"
+              class="contact-item {% if active_contact and active_contact.id == person.id %}active{% endif %}"
+            >
+              {{ render_avatar(person, 'sm') }}
+              <div class="contact-item-meta">
+                <strong>{{ person.full_name }}</strong>
+                <span>@{{ person.username }}</span>
+              </div>
+            </a>
+          {% else %}
+            <p class="widget-muted" style="padding: 1rem;">No other users yet.</p>
+          {% endfor %}
+        </aside>
+
+        <!-- Active Thread -->
+        <div class="messages-conversation">
+          {% if active_contact %}
+            <div class="messages-thread-head">
+              {{ render_avatar(active_contact, 'sm') }}
+              <div>
+                <a href="{{ url_for('users.profile', username=active_contact.username) }}" style="font-weight: 700;">
+                  {{ active_contact.full_name }}
+                </a>
+                <div style="font-size: 0.78rem; color: var(--sky);">@{{ active_contact.username }}</div>
+              </div>
+            </div>
+
+            <div class="messages-thread-body">
+              {% for msg in thread %}
+                <div class="msg-bubble {% if msg.sender_id == current_user.id %}msg-bubble-me{% else %}msg-bubble-them{% endif %}">
+                  <div>{{ msg.body }}</div>
+                  <span class="msg-time">{{ msg.created_at|time_ago }}</span>
+                </div>
+              {% else %}
+                <div class="empty-state-card" style="margin: auto; border: none; background: transparent;">
+                  <div class="empty-icon-wrap"><i class="bi bi-chat-heart"></i></div>
+                  <h3>Say hello to {{ active_contact.full_name }}</h3>
+                  <p>Start a private conversation below.</p>
+                </div>
+              {% endfor %}
+            </div>
+
+            <form action="{{ url_for('messages.send_message') }}" method="POST" class="messages-compose-bar">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="recipient" value="{{ active_contact.username }}">
+              <input
+                type="text"
+                name="body"
+                maxlength="500"
+                required
+                placeholder="Write a message to @{{ active_contact.username }}..."
+                class="comment-input"
+              >
+              <button type="submit" class="btn btn-primary btn-sm">
+                <i class="bi bi-send-fill"></i> Send
+              </button>
+            </form>
+          {% else %}
+            <div class="empty-state-card" style="margin: auto; border: none;">
+              <h3>Select someone to message</h3>
+              <p>Conversations with community members appear here.</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+
+    {% include '_right_sidebar.html' %}
+  </div>
+{% endblock %}

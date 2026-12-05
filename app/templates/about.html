@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}About — Chatter Stream{% endblock %}
+
+{% block content %}
+  <header class="landing-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('main.landing', landing=1) }}" class="brand-lockup">
+        <span class="brand-mark"><i class="bi bi-feather"></i></span>
+        <span class="brand-text-stack">
+          <span class="brand-name font-editorial">Chatter Stream</span>
+          <span class="brand-sub">Editorial</span>
+        </span>
+      </a>
+      <nav class="landing-nav">
+        <a href="{{ url_for('main.landing', landing=1) }}" class="nav-link">Home</a>
+        <a href="{{ url_for('main.explore') }}" class="nav-link">Explore</a>
+        <a href="{{ url_for('main.about') }}" class="nav-link active">About</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.feed') }}" class="btn btn-primary btn-sm">Go to Feed</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Login</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="about-main">
+    <div class="container about-container">
+      <span class="editorial-kicker">Our Story</span>
+      <h1 class="hero-title font-editorial">A calmer home for everyday thoughts.</h1>
+      <p class="lead-paragraph">
+        Chatter Stream was built around a simple premise: microblogging should feel like sharing notes across a warm café table, not shouting into an endless billboard.
+      </p>
+
+      <div class="about-stats-band">
+        <div class="about-stat">
+          <span class="font-editorial">{{ stats.users_count }}</span>
+          <label>Community Members</label>
+        </div>
+        <div class="about-stat">
+          <span class="font-editorial">{{ stats.posts_count }}</span>
+          <label>Shared Thoughts</label>
+        </div>
+        <div class="about-stat">
+          <span class="font-editorial">{{ stats.comments_count }}</span>
+          <label>Thoughtful Replies</label>
+        </div>
+      </div>
+
+      <div class="about-pillars">
+        <div class="feature-card">
+          <h3>Editorial Simplicity</h3>
+          <p>Inspired by independent print magazines and clean social threads, every surface prioritizes readability and calm focus.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Human Connections</h3>
+          <p>Follow writers whose perspective resonates with you, bookmark ideas for later, and reply with nuance.</p>
+        </div>
+      </div>
+
+      <div class="about-cta">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Join the Community</a>
+        <a href="{{ url_for('main.explore') }}" class="btn btn-outline btn-lg">Explore Conversations</a>
+      </div>
+    </div>
+  </main>
+{% endblock %}

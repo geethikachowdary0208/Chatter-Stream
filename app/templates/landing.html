@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_avatar %}
+
+{% block title %}Chatter Stream — A little space for every thought.{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block content %}
+  <!-- Top Editorial Navbar -->
+  <header class="landing-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('main.landing', landing=1) }}" class="brand-lockup">
+        <span class="brand-mark"><i class="bi bi-feather"></i></span>
+        <span class="brand-text-stack">
+          <span class="brand-name font-editorial">Chatter Stream</span>
+          <span class="brand-sub">Editorial</span>
+        </span>
+      </a>
+
+      <button type="button" class="mobile-menu-toggle" id="landing-menu-btn" aria-label="Toggle menu">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <nav class="landing-nav" id="landing-nav" aria-label="Primary navigation">
+        <a href="{{ url_for('main.landing', landing=1) }}" class="nav-link active">Home</a>
+        <a href="{{ url_for('main.explore') }}" class="nav-link">Explore</a>
+        <a href="#community" class="nav-link">Community</a>
+        <a href="{{ url_for('main.about') }}" class="nav-link">About</a>
+        <div class="nav-auth-group">
+          <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Login</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="editorial-kicker">Editorial Microblogging</span>
+        <h1 class="hero-title font-editorial">A little space for every thought.</h1>
+        <p class="hero-subtitle">
+          Share your ideas, discover new perspectives and connect with people who think like you.
+        </p>
+        <div class="hero-actions">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Join the Community</a>
+          <a href="{{ url_for('main.explore') }}" class="btn btn-outline btn-lg">Explore Conversations</a>
+        </div>
+
+        <div class="hero-social-proof">
+          <div class="avatar-stack">
+            {% for creator in featured_creators[:4] %}
+              <span class="avatar-stack-item">{{ render_avatar(creator, 'sm') }}</span>
+            {% else %}
+              <span class="avatar avatar-fallback avatar-sm" style="background:#C64B35">AR</span>
+              <span class="avatar avatar-fallback avatar-sm" style="background:#5A6B53">MK</span>
+              <span class="avatar avatar-fallback avatar-sm" style="background:#4A5E7A">SL</span>
+            {% endfor %}
+          </div>
+          <p class="proof-text">
+            Join <strong>{{ stats.users_count or 'curious' }}</strong> writers, designers, and everyday thinkers sharing daily sparks.
+          </p>
+        </div>
+      </div>
+
+      <!-- Floating Editorial Post Previews -->
+      <div class="hero-visual">
+        <div class="editorial-orb" aria-hidden="true"></div>
+        <div class="floating-card floating-card-primary">
+          <div class="floating-card-top">
+            <span class="avatar avatar-fallback avatar-sm" style="background:linear-gradient(135deg,#3478F6,#60A5FA)">EV</span>
+            <div>
+              <strong>Elena Vance</strong>
+              <span>@elenavance &middot; 12m ago</span>
+            </div>
+            <span class="topic-badge">Design</span>
+          </div>
+          <p class="floating-card-body">
+            Good interfaces feel like quiet rooms: warm light, clear margins, and room to breathe between ideas.
+          </p>
+          <div class="floating-card-foot">
+            <span><i class="bi bi-heart-fill text-accent"></i> 48</span>
+            <span><i class="bi bi-chat"></i> 11</span>
+            <span><i class="bi bi-bookmark-fill"></i> Saved</span>
+          </div>
+        </div>
+
+        <div class="floating-card floating-card-secondary">
+          <div class="floating-card-top">
+            <span class="avatar avatar-fallback avatar-sm" style="background:linear-gradient(135deg,#7C3AED,#EC4899)">MC</span>
+            <div>
+              <strong>Marcus Cole</strong>
+              <span>@marcuscole &middot; 1h ago</span>
+            </div>
+            <span class="topic-badge">Books</span>
+          </div>
+          <p class="floating-card-body">
+            Currently annotating essays on slow software and intentional reading habits. What book changed how you think this year?
+          </p>
+          <div class="floating-card-foot">
+            <span><i class="bi bi-heart"></i> 34</span>
+            <span><i class="bi bi-chat"></i> 19</span>
+          </div>
+        </div>
+
+        <div class="floating-pill-note">
+          <i class="bi bi-feather text-accent"></i>
+          <span>280 characters. Zero algorithmic noise.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Trending Conversations -->
+  <section class="landing-section section-tinted" id="trending">
+    <div class="container">
+      <div class="section-heading-row">
+        <div>
+          <span class="editorial-kicker">Happening Now</span>
+          <h2 class="section-title font-editorial">Trending conversations</h2>
+        </div>
+        <a href="{{ url_for('main.explore') }}" class="btn btn-outline btn-sm">Browse all posts <i class="bi bi-arrow-right"></i></a>
+      </div>
+
+      <div class="trending-cards-grid">
+        {% for post in trending_posts %}
+          <article class="editorial-preview-card">
+            <div class="preview-card-head">
+              <a href="{{ url_for('users.profile', username=post.author.username) }}" class="preview-author">
+                {{ render_avatar(post.author, 'sm') }}
+                <div>
+                  <strong>{{ post.author.full_name }}</strong>
+                  <span>@{{ post.author.username }}</span>
+                </div>
+              </a>
+              <span class="topic-badge">{{ post.category }}</span>
+            </div>
+            <p class="preview-card-text">{{ post.content }}</p>
+            <div class="preview-card-meta">
+              <span><i class="bi bi-heart"></i> {{ post.likes_count }}</span>
+              <span><i class="bi bi-chat"></i> {{ post.comments_count }}</span>
+              <a href="{{ url_for('posts.view_post', post_id=post.id) }}" class="preview-read-link">Read thread</a>
+            </div>
+          </article>
+        {% else %}
+          <div class="empty-editorial-note">
+            <p>Fresh conversations appear here as soon as members begin sharing.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Why Choose Chatter Stream? -->
+  <section class="landing-section">
+    <div class="container editorial-split">
+      <div class="split-lead">
+        <span class="editorial-kicker">Philosophy</span>
+        <h2 class="section-title font-editorial">Why choose Chatter Stream?</h2>
+        <p class="lead-paragraph">
+          Modern social feeds reward outrage and speed. Chatter Stream brings back the calm rhythm of thoughtful short-form writing—curated with editorial warmth and genuine conversation.
+        </p>
+      </div>
+      <div class="why-grid">
+        <div class="why-item">
+          <span class="why-number font-editorial">01</span>
+          <h3>Calm by design</h3>
+          <p>Warm paper tones, clear typography, and zero clutter keep your focus on words and people.</p>
+        </div>
+        <div class="why-item">
+          <span class="why-number font-editorial">02</span>
+          <h3>Concise 280-character sparks</h3>
+          <p>Short enough to share a passing realization, structured enough to spark meaningful threads.</p>
+        </div>
+        <div class="why-item">
+          <span class="why-number font-editorial">03</span>
+          <h3>Chronological &amp; intentional</h3>
+          <p>Switch seamlessly between community discovery and the people you actively choose to follow.</p>
+        </div>
+        <div class="why-item">
+          <span class="why-number font-editorial">04</span>
+          <h3>Yours to curate</h3>
+          <p>Save inspiring ideas to personal bookmarks and follow voices across design, books, and tech.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Platform Features -->
+  <section class="landing-section section-tinted">
+    <div class="container">
+      <div class="section-center-head">
+        <span class="editorial-kicker">Built for Expression</span>
+        <h2 class="section-title font-editorial">Everything you need, nothing you don&rsquo;t</h2>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-feather"></i></div>
+          <h3>Expressive Composer</h3>
+          <p>Write up to 280 characters with live feedback, topic tags, and effortless photo attachments.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-compass"></i></div>
+          <h3>Curated Explore</h3>
+          <p>Filter conversations by topic or search across voices, bios, and ideas in real time.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-chat-square-quote"></i></div>
+          <h3>Thoughtful Threads</h3>
+          <p>Reply inline on any post, appreciate insights with likes, and share direct permalinks.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-bookmark-heart"></i></div>
+          <h3>Personal Archive</h3>
+          <p>Bookmark ideas worth revisiting and organize your reading inside a quiet library.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-bell"></i></div>
+          <h3>Gentle Alerts</h3>
+          <p>Stay informed when people follow your voice, appreciate a thought, or reply to your thread.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+          <h3>Private &amp; Secure</h3>
+          <p>Protected sessions, hashed credentials, CSRF safeguards, and complete control over your posts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Community Highlights -->
+  <section class="landing-section" id="community">
+    <div class="container">
+      <div class="section-heading-row">
+        <div>
+          <span class="editorial-kicker">Voices on the Stream</span>
+          <h2 class="section-title font-editorial">Community highlights</h2>
+        </div>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Claim your @handle</a>
+      </div>
+
+      <div class="creators-grid">
+        {% for creator in featured_creators %}
+          <a href="{{ url_for('users.profile', username=creator.username) }}" class="creator-card">
+            <div class="creator-card-top">
+              {{ render_avatar(creator, 'lg') }}
+              <span class="creator-followers">{{ creator.followers_count }} followers</span>
+            </div>
+            <h3>{{ creator.full_name }}</h3>
+            <span class="creator-handle">@{{ creator.username }}</span>
+            <p>{{ creator.bio or 'Sharing notes and observations on Chatter Stream.' }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Testimonials -->
+  <section class="landing-section section-tinted">
+    <div class="container">
+      <div class="section-center-head">
+        <span class="editorial-kicker">Early Readers</span>
+        <h2 class="section-title font-editorial">Loved by writers &amp; builders</h2>
+      </div>
+      <div class="testimonials-grid">
+        <blockquote class="testimonial-card">
+          <p class="font-editorial">&ldquo;It feels like a morning journal club. I actually enjoy opening my feed and reading what people wrote.&rdquo;</p>
+          <footer>
+            <strong>Priya Nair</strong> &mdash; Product Designer
+          </footer>
+        </blockquote>
+        <blockquote class="testimonial-card">
+          <p class="font-editorial">&ldquo;The 280-character rhythm combined with bookmarking turns fleeting ideas into a personal commonplace book.&rdquo;</p>
+          <footer>
+            <strong>Julian Mercer</strong> &mdash; Independent Author
+          </footer>
+        </blockquote>
+        <blockquote class="testimonial-card">
+          <p class="font-editorial">&ldquo;Clean, warm, and distraction-free. Every interaction responds instantly without feeling chaotic.&rdquo;</p>
+          <footer>
+            <strong>Sora Takahashi</strong> &mdash; Software Engineer
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Frequently Asked Questions -->
+  <section class="landing-section" id="faq">
+    <div class="container faq-container">
+      <div class="section-center-head">
+        <span class="editorial-kicker">Questions</span>
+        <h2 class="section-title font-editorial">Frequently asked questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Is Chatter Stream free to join?</summary>
+          <p>Yes. Creating an account, sharing posts with images, following writers, and bookmarking conversations are completely free.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How long can each post be?</summary>
+          <p>Posts are capped at 280 characters so thoughts stay crisp, scannable, and inviting for replies.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I edit or delete my posts after publishing?</summary>
+          <p>Absolutely. You have full ownership over every post and comment you publish, including replacing or removing attached images.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How does the Following feed differ from For You?</summary>
+          <p>The For You tab surfaces recent conversations across the entire community, while Following focuses strictly on voices you follow plus your own posts.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Footer -->
+  <footer class="landing-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="{{ url_for('main.landing', landing=1) }}" class="brand-lockup">
+          <span class="brand-mark"><i class="bi bi-feather"></i></span>
+          <span class="brand-text-stack">
+            <span class="brand-name font-editorial">Chatter Stream</span>
+            <span class="brand-sub">Editorial</span>
+          </span>
+        </a>
+        <p>A little space for every thought. Crafted for quiet clarity and genuine community.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Platform</h4>
+        <a href="{{ url_for('main.explore') }}">Explore</a>
+        <a href="{{ url_for('main.about') }}">About</a>
+        <a href="{{ url_for('auth.register') }}">Sign Up</a>
+        <a href="{{ url_for('auth.login') }}">Login</a>
+      </div>
+      <div class="footer-links">
+        <h4>Topics</h4>
+        <a href="{{ url_for('main.explore', category='Design') }}">Design</a>
+        <a href="{{ url_for('main.explore', category='Technology') }}">Technology</a>
+        <a href="{{ url_for('main.explore', category='Books') }}">Books</a>
+        <a href="{{ url_for('main.explore', category='Culture') }}">Culture</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; {{ current_year }} Chatter Stream. All rights reserved.</span>
+      <span>Built with thoughtful simplicity.</span>
+    </div>
+  </footer>
+{% endblock %}

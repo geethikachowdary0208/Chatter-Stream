@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_avatar, render_post_card %}
+
+{% block title %}Explore — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column">
+      <div class="mobile-topbar">
+        <a href="{{ url_for('main.feed') if current_user.is_authenticated else url_for('main.landing', landing=1) }}" class="brand-lockup">
+          <span class="brand-mark"><i class="bi bi-feather"></i></span>
+          <span class="brand-name font-editorial">Chatter Stream</span>
+        </a>
+        {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-xs">Sign In</a>
+        {% endif %}
+      </div>
+
+      <header class="feed-header">
+        <div>
+          <span class="editorial-kicker">Discover</span>
+          <h1 class="page-title font-editorial">Explore Conversations</h1>
+        </div>
+      </header>
+
+      <!-- Search Bar -->
+      <section class="explore-search-card">
+        <form action="{{ url_for('main.explore') }}" method="GET" class="explore-search-form">
+          <div class="explore-input-wrap">
+            <i class="bi bi-search"></i>
+            <input
+              type="search"
+              name="q"
+              value="{{ query_str }}"
+              placeholder="Search by username, full name, or post content..."
+              class="explore-search-input"
+              aria-label="Search posts and users"
+            >
+            {% if selected_category and selected_category != 'All' %}
+              <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Search</button>
+          {% if query_str or (selected_category and selected_category != 'All') %}
+            <a href="{{ url_for('main.explore') }}" class="btn btn-ghost btn-sm">Clear</a>
+          {% endif %}
+        </form>
+
+        <!-- Category Filters -->
+        <div class="category-pills" role="navigation" aria-label="Filter by topic">
+          {% for cat in categories %}
+            <a
+              href="{{ url_for('main.explore', category=cat, q=query_str) }}"
+              class="category-pill {% if selected_category == cat %}active{% endif %}"
+            >{{ cat }}</a>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Matching People Results -->
+      {% if query_str and matching_users %}
+        <section class="explore-people-section">
+          <h2 class="subsection-title font-editorial">People matching &ldquo;{{ query_str }}&rdquo;</h2>
+          <div class="people-grid">
+            {% for person in matching_users %}
+              <div class="person-mini-card">
+                <a href="{{ url_for('users.profile', username=person.username) }}" class="person-mini-link">
+                  {{ render_avatar(person, 'md') }}
+                  <div>
+                    <strong>{{ person.full_name }}</strong>
+                    <span>@{{ person.username }}</span>
+                    <p>{{ person.bio[:70] }}{% if person.bio|length > 70 %}...{% endif %}</p>
+                  </div>
+                </a>
+                {% if current_user.is_authenticated and current_user.id != person.id %}
+                  <form action="{{ url_for('users.toggle_follow', username=person.username) }}" method="POST" data-ajax-follow="{{ person.username }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn {% if current_user.is_following(person) %}btn-primary{% else %}btn-outline{% endif %} btn-xs follow-btn">
+                      {{ 'Following' if current_user.is_following(person) else 'Follow' }}
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- Popular Spotlight when browsing unfiltered -->
+      {% if not query_str and selected_category == 'All' and popular_posts %}
+        <section class="explore-spotlight">
+          <h2 class="subsection-title font-editorial">Popular this week</h2>
+          <div class="spotlight-row">
+            {% for pop in popular_posts %}
+              <a href="{{ url_for('posts.view_post', post_id=pop.id) }}" class="spotlight-card">
+                <span class="topic-badge topic-badge-{{ pop.category }}">{{ pop.category }}</span>
+                <p class="spotlight-text">{{ pop.content[:110] }}{% if pop.content|length > 110 %}...{% endif %}</p>
+                <div class="spotlight-foot">
+                  <span>@{{ pop.author.username }}</span>
+                  <span><i class="bi bi-heart-fill text-accent"></i> {{ pop.likes_count }}</span>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- Recent Conversations Stream -->
+      <section class="feed-stream">
+        <div class="stream-label-row">
+          <h2 class="subsection-title font-editorial">
+            {% if query_str %}
+              Results for &ldquo;{{ query_str }}&rdquo;
+            {% elif selected_category != 'All' %}
+              {{ selected_category }} Conversations
+            {% else %}
+              Recent Conversations
+            {% endif %}
+          </h2>
+          <span class="stream-count">{{ posts|length }} {{ 'post' if posts|length == 1 else 'posts' }}</span>
+        </div>
+
+        {% for post in posts %}
+          {{ render_post_card(post, comment_form, current_user) }}
+        {% else %}
+          <div class="empty-state-card">
+            <i class="bi bi-search empty-icon"></i>
+            <h3 class="font-editorial">No matching conversations found</h3>
+            <p>Try a different keyword, username, or reset your category filter.</p>
+            <a href="{{ url_for('main.explore') }}" class="btn btn-outline btn-sm">Reset Filters</a>
+          </div>
+        {% endfor %}
+      </section>
+    </main>
+
+    {% include '_right_sidebar.html' %}
+  </div>
+{% endblock %}

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Chatter Stream — A little space for every thought.{% endblock %}</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Design System CSS (cache-busted) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version) }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <!-- Flash Notifications -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack" id="flash-stack" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash-toast flash-{{ category }}" role="alert">
+            <span class="flash-dot"></span>
+            <span class="flash-text">{{ message }}</span>
+            <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Dynamic Clipboard / Action Toast -->
+  <div class="toast-banner" id="action-toast" role="status" aria-live="polite" hidden></div>
+
+  {% block content %}{% endblock %}
+
+  {% if current_user.is_authenticated %}
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <a href="{{ url_for('main.feed') }}" class="mobile-nav-item {% if request.endpoint == 'main.feed' %}active{% endif %}">
+        <i class="bi bi-house{% if request.endpoint == 'main.feed' %}-fill{% endif %}"></i>
+        <span>Home</span>
+      </a>
+      <a href="{{ url_for('main.explore') }}" class="mobile-nav-item {% if request.endpoint == 'main.explore' %}active{% endif %}">
+        <i class="bi bi-compass{% if request.endpoint == 'main.explore' %}-fill{% endif %}"></i>
+        <span>Explore</span>
+      </a>
+      <button type="button" class="mobile-nav-item mobile-compose-btn" data-open-compose aria-label="Create Post">
+        <i class="bi bi-plus-lg"></i>
+      </button>
+      <a href="{{ url_for('notifications.list_notifications') }}" class="mobile-nav-item {% if request.endpoint == 'notifications.list_notifications' %}active{% endif %}">
+        <span class="icon-badge-wrap">
+          <i class="bi bi-bell{% if request.endpoint == 'notifications.list_notifications' %}-fill{% endif %}"></i>
+          {% if unread_notifications_count > 0 %}
+            <span class="nav-dot" data-unread-badge>{{ unread_notifications_count }}</span>
+          {% endif %}
+        </span>
+        <span>Alerts</span>
+      </a>
+      <a href="{{ url_for('messages.inbox') }}" class="mobile-nav-item {% if request.endpoint == 'messages.inbox' %}active{% endif %}">
+        <span class="icon-badge-wrap">
+          <i class="bi bi-chat-dots{% if request.endpoint == 'messages.inbox' %}-fill{% endif %}"></i>
+          {% if unread_messages_count > 0 %}
+            <span class="nav-dot">{{ unread_messages_count }}</span>
+          {% endif %}
+        </span>
+        <span>Messages</span>
+      </a>
+      <a href="{{ url_for('users.profile', username=current_user.username) }}" class="mobile-nav-item {% if request.endpoint == 'users.profile' and request.view_args.get('username') == current_user.username %}active{% endif %}">
+        <i class="bi bi-person{% if request.endpoint == 'users.profile' %}-fill{% endif %}"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+
+    <!-- Quick Create Post Modal -->
+    <div class="cs-modal-backdrop" id="compose-modal" hidden>
+      <div class="cs-modal" role="dialog" aria-modal="true" aria-labelledby="compose-modal-title">
+        <div class="cs-modal-header">
+          <h3 id="compose-modal-title" class="font-editorial">Share a thought</h3>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <form action="{{ url_for('posts.create_post') }}" method="POST" enctype="multipart/form-data" class="composer-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <textarea
+            name="content"
+            rows="4"
+            maxlength="280"
+            required
+            placeholder="What's on your mind today?"
+            class="composer-textarea"
+            data-char-input
+          ></textarea>
+          <div class="composer-preview-wrap" data-image-preview-wrap hidden>
+            <img src="" alt="Upload preview" class="composer-preview-img" data-image-preview>
+            <button type="button" class="remove-preview-btn" data-remove-preview title="Remove attached image">
+              <i class="bi bi-x-lg"></i> Remove
+            </button>
+          </div>
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <label class="tool-pill tool-pill-image" title="Attach image">
+                <i class="bi bi-image-fill"></i>
+                <span>Image</span>
+                <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp" hidden data-image-input>
+              </label>
+              <select name="category" class="topic-select" aria-label="Post topic">
+                {% for cat in post_categories %}
+                  <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="composer-tools-right">
+              <span class="char-counter" data-char-counter>280</span>
+              <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="cs-modal-backdrop" id="delete-modal" hidden>
+      <div class="cs-modal cs-modal-sm" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="cs-modal-header">
+          <h3 id="delete-modal-title" class="font-editorial">Delete this post?</h3>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <p class="modal-body-text">This action cannot be undone. Your post and its replies will be permanently removed.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+          <form id="delete-confirm-form" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">Delete Post</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/app.js', v=asset_version) }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

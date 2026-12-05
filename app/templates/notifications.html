@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_avatar %}
+
+{% block title %}Notifications — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column">
+      <div class="mobile-topbar">
+        <a href="{{ url_for('main.feed') }}" class="brand-lockup">
+          <span class="brand-mark"><i class="bi bi-feather"></i></span>
+          <span class="brand-name font-editorial">Chatter Stream</span>
+        </a>
+      </div>
+
+      <header class="feed-header">
+        <div>
+          <span class="editorial-kicker">Activity</span>
+          <h1 class="page-title font-editorial">Notifications</h1>
+        </div>
+        {% if notifications %}
+          <form action="{{ url_for('notifications.mark_all_read') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline btn-xs">
+              <i class="bi bi-check2-all"></i> Mark all as read
+            </button>
+          </form>
+        {% endif %}
+      </header>
+
+      <section class="notifications-list">
+        {% for notif in notifications %}
+          <article class="notification-card {% if not notif.is_read %}is-unread{% endif %}" data-notif-id="{{ notif.id }}">
+            <a href="{{ url_for('users.profile', username=notif.actor.username) }}" class="notif-avatar-link">
+              {{ render_avatar(notif.actor, 'md') }}
+            </a>
+
+            <div class="notif-body">
+              <div class="notif-top">
+                <p class="notif-message">
+                  <span class="notif-type-badge">
+                    {% if notif.notif_type == 'like' %}
+                      <i class="bi bi-heart-fill"></i>
+                    {% elif notif.notif_type == 'comment' %}
+                      <i class="bi bi-chat-fill"></i>
+                    {% else %}
+                      <i class="bi bi-person-plus-fill"></i>
+                    {% endif %}
+                  </span>
+                  {{ notif.message }}
+                </p>
+                {% if not notif.is_read %}
+                  <span class="unread-dot" title="Unread"></span>
+                {% endif %}
+              </div>
+
+              {% if notif.post %}
+                <a href="{{ url_for('posts.view_post', post_id=notif.post.id) }}" class="notif-post-snippet">
+                  &ldquo;{{ notif.post.content[:95] }}{% if notif.post.content|length > 95 %}...{% endif %}&rdquo;
+                </a>
+              {% endif %}
+
+              <div class="notif-footer">
+                <span class="notif-time">{{ notif.created_at|time_ago }}</span>
+                {% if not notif.is_read %}
+                  <form action="{{ url_for('notifications.mark_read', notif_id=notif.id) }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="notif-mark-btn">Mark as read</button>
+                  </form>
+                {% else %}
+                  <span class="notif-read-label">Read</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% else %}
+          <div class="empty-state-card">
+            <div class="empty-icon-wrap"><i class="bi bi-bell"></i></div>
+            <h3 class="font-editorial">You&rsquo;re all caught up</h3>
+            <p>When someone likes, replies to, or follows you, activity updates will appear here.</p>
+          </div>
+        {% endfor %}
+      </section>
+    </main>
+
+    {% include '_right_sidebar.html' %}
+  </div>
+{% endblock %}

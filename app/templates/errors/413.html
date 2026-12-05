@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}File Too Large — Chatter Stream{% endblock %}
+{% block content %}
+  <div class="error-page">
+    <div class="error-card">
+      <span class="editorial-kicker">413</span>
+      <h1 class="font-editorial">That image is a little too large.</h1>
+      <p>Please choose an image smaller than 5 MB and try again.</p>
+      <a href="{{ url_for('main.feed') if current_user.is_authenticated else url_for('main.landing') }}" class="btn btn-primary">Back to Stream</a>
+    </div>
+  </div>
+{% endblock %}

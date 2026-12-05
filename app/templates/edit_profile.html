@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_avatar %}
+
+{% block title %}Edit Profile — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell dashboard-shell-two-col">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column center-column-wide">
+      <div class="mobile-topbar">
+        <a href="{{ url_for('users.profile', username=current_user.username) }}" class="btn btn-ghost btn-xs">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <span class="font-editorial">Edit Profile</span>
+        <span></span>
+      </div>
+
+      <header class="feed-header">
+        <div>
+          <span class="editorial-kicker">Profile</span>
+          <h1 class="page-title font-editorial">Edit your profile</h1>
+        </div>
+        <a href="{{ url_for('users.profile', username=current_user.username) }}" class="btn btn-ghost btn-sm">
+          <i class="bi bi-arrow-left"></i> View Profile
+        </a>
+      </header>
+
+      <section class="editor-card">
+        <form method="POST" action="{{ url_for('users.edit_profile') }}" enctype="multipart/form-data" class="auth-form">
+          {{ form.hidden_tag() }}
+
+          <div class="avatar-upload-row">
+            {{ render_avatar(current_user, 'lg') }}
+            <div>
+              <label for="avatar" class="btn btn-outline btn-sm">
+                <i class="bi bi-camera"></i> Change Profile Picture
+              </label>
+              {{ form.avatar(id='avatar', class='sr-only', accept='image/png,image/jpeg,image/gif,image/webp') }}
+              <p class="form-hint">PNG, JPG, GIF, or WebP up to 5 MB.</p>
+              {% for error in form.avatar.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="full_name" class="form-label">Full Name</label>
+            {{ form.full_name(id='full_name', class='form-control') }}
+            {% for error in form.full_name.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="bio" class="form-label">Bio</label>
+            {{ form.bio(id='bio', class='form-control', rows='4', maxlength='240', placeholder='Tell the community what you write and think about...') }}
+            {% for error in form.bio.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+
+          <div class="editor-actions">
+            <a href="{{ url_for('users.profile', username=current_user.username) }}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+{% endblock %}

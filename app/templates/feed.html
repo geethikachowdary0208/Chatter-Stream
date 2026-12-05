@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_avatar, render_post_card %}
+
+{% block title %}Your Feed — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column">
+      <!-- Compact Mobile Top Header -->
+      <div class="mobile-topbar">
+        <a href="{{ url_for('main.feed') }}" class="brand-lockup">
+          <span class="brand-mark"><i class="bi bi-feather"></i></span>
+          <span class="brand-name font-editorial">Chatter Stream</span>
+        </a>
+        <a href="{{ url_for('main.settings') }}" class="icon-btn" aria-label="Settings">
+          <i class="bi bi-gear"></i>
+        </a>
+      </div>
+
+      <!-- Editorial Feed Header & Switcher -->
+      <header class="feed-hero-header">
+        <div>
+          <span class="editorial-kicker">Your Community, Your Space</span>
+          <h1 class="page-title font-editorial">Your Feed.</h1>
+          <p class="page-subtitle">Discover ideas, conversations and people worth following.</p>
+        </div>
+
+        <div class="feed-tabs" role="tablist">
+          <a
+            href="{{ url_for('main.feed', tab='for_you') }}"
+            class="feed-tab {% if active_tab == 'for_you' %}active{% endif %}"
+            role="tab"
+          >For You</a>
+          <a
+            href="{{ url_for('main.feed', tab='following') }}"
+            class="feed-tab {% if active_tab == 'following' %}active{% endif %}"
+            role="tab"
+          >Following</a>
+        </div>
+      </header>
+
+      <!-- Inline Post Composer -->
+      <section class="composer-card" aria-label="Create a post">
+        <div class="composer-avatar">
+          {{ render_avatar(current_user, 'md') }}
+        </div>
+        <form
+          action="{{ url_for('posts.create_post') }}"
+          method="POST"
+          enctype="multipart/form-data"
+          class="composer-form"
+        >
+          {{ post_form.hidden_tag() }}
+          <div class="composer-user-pill">
+            <span>{{ current_user.full_name }}</span>
+            <span class="text-muted">@{{ current_user.username }}</span>
+          </div>
+          <textarea
+            name="content"
+            rows="3"
+            maxlength="280"
+            required
+            placeholder="What's on your mind today?"
+            class="composer-textarea"
+            data-char-input
+          ></textarea>
+
+          <div class="composer-preview-wrap" data-image-preview-wrap hidden>
+            <img src="" alt="Selected attachment preview" class="composer-preview-img" data-image-preview>
+            <button type="button" class="remove-preview-btn" data-remove-preview>
+              <i class="bi bi-x-lg"></i> Remove
+            </button>
+          </div>
+
+          <!-- Interactive GIF / Poll / Feeling Drawers -->
+          <div class="composer-extra-drawer" data-drawer="gif" hidden>
+            <div class="drawer-chip-row">
+              <button type="button" class="drawer-chip" data-insert-text=" [GIF: Celebrating ✨]">✨ Celebrating</button>
+              <button type="button" class="drawer-chip" data-insert-text=" [GIF: Mind Blown 🤯]">🤯 Mind Blown</button>
+              <button type="button" class="drawer-chip" data-insert-text=" [GIF: Coffee Vibes ☕]">☕ Coffee Vibes</button>
+              <button type="button" class="drawer-chip" data-insert-text=" [GIF: Applause 👏]">👏 Applause</button>
+              <button type="button" class="drawer-chip" data-insert-text=" [GIF: Deep Focus 💻]">💻 Deep Focus</button>
+            </div>
+          </div>
+
+          <div class="composer-extra-drawer" data-drawer="poll" hidden>
+            <div class="poll-mini-grid">
+              <input type="text" class="poll-mini-input" placeholder="Option A" data-poll-opt-a>
+              <input type="text" class="poll-mini-input" placeholder="Option B" data-poll-opt-b>
+              <button type="button" class="btn btn-primary btn-xs" data-insert-poll>Add Poll</button>
+            </div>
+          </div>
+
+          <div class="composer-extra-drawer" data-drawer="feeling" hidden>
+            <div class="drawer-chip-row">
+              <button type="button" class="drawer-chip" data-insert-text=" — feeling inspired ✨">✨ Inspired</button>
+              <button type="button" class="drawer-chip" data-insert-text=" — feeling creative 🎨">🎨 Creative</button>
+              <button type="button" class="drawer-chip" data-insert-text=" — feeling cozy ☕">☕ Cozy</button>
+              <button type="button" class="drawer-chip" data-insert-text=" — feeling curious 💡">💡 Curious</button>
+              <button type="button" class="drawer-chip" data-insert-text=" — feeling grateful 💛">💛 Grateful</button>
+            </div>
+          </div>
+
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <label class="tool-pill tool-pill-image" title="Attach image">
+                <i class="bi bi-image-fill"></i>
+                <span>Image</span>
+                <input
+                  type="file"
+                  name="image"
+                  accept="image/png,image/jpeg,image/gif,image/webp"
+                  hidden
+                  data-image-input
+                >
+              </label>
+              <button type="button" class="tool-pill tool-pill-gif" data-toggle-drawer="gif" title="Add GIF tag">
+                <i class="bi bi-filetype-gif"></i>
+                <span>GIF</span>
+              </button>
+              <button type="button" class="tool-pill tool-pill-poll" data-toggle-drawer="poll" title="Create mini poll">
+                <i class="bi bi-bar-chart-fill"></i>
+                <span>Poll</span>
+              </button>
+              <button type="button" class="tool-pill tool-pill-feeling" data-toggle-drawer="feeling" title="Add feeling">
+                <i class="bi bi-emoji-smile-fill"></i>
+                <span>Feeling</span>
+              </button>
+              <select name="category" class="topic-select" aria-label="Post topic">
+                {% for cat in post_categories %}
+                  <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="composer-tools-right">
+              <span class="char-counter" data-char-counter>280</span>
+              <button type="submit" class="btn btn-primary btn-sm">
+                <i class="bi bi-send-fill"></i> Publish
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Posts Stream -->
+      <section class="feed-stream" aria-label="Posts">
+        {% for post in posts %}
+          {{ render_post_card(post, comment_form, current_user) }}
+        {% else %}
+          <div class="empty-state-card">
+            <div class="empty-icon-wrap">
+              <i class="bi bi-feather"></i>
+            </div>
+            <h3 class="font-editorial">
+              {% if active_tab == 'following' %}
+                Your Following stream is quiet
+              {% else %}
+                No thoughts shared yet
+              {% endif %}
+            </h3>
+            <p>
+              {% if active_tab == 'following' %}
+                Follow creators from Explore or Suggested Voices to see their posts here.
+              {% else %}
+                Publish the first thought above to start the conversation.
+              {% endif %}
+            </p>
+            {% if active_tab == 'following' %}
+              <a href="{{ url_for('main.explore') }}" class="btn btn-outline btn-sm">Discover Voices</a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+    </main>
+
+    {% include '_right_sidebar.html' %}
+  </div>
+{% endblock %}

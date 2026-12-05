@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import render_post_card %}
+
+{% block title %}Bookmarks — Chatter Stream{% endblock %}
+
+{% block content %}
+  <div class="dashboard-shell">
+    {% include '_left_sidebar.html' %}
+
+    <main class="center-column">
+      <div class="mobile-topbar">
+        <a href="{{ url_for('main.feed') }}" class="brand-lockup">
+          <span class="brand-mark"><i class="bi bi-feather"></i></span>
+          <span class="brand-name font-editorial">Chatter Stream</span>
+        </a>
+      </div>
+
+      <header class="feed-header">
+        <div>
+          <span class="editorial-kicker">Saved Archive</span>
+          <h1 class="page-title font-editorial">Bookmarks</h1>
+        </div>
+        <span class="stream-count">{{ posts|length }} saved</span>
+      </header>
+
+      <section class="feed-stream">
+        {% for post in posts %}
+          {{ render_post_card(post, comment_form, current_user) }}
+        {% else %}
+          <div class="empty-state-card">
+            <div class="empty-icon-wrap"><i class="bi bi-bookmark"></i></div>
+            <h3 class="font-editorial">Your reading shelf is empty</h3>
+            <p>Tap the bookmark icon on any post to keep thoughtful ideas right here.</p>
+            <a href="{{ url_for('main.explore') }}" class="btn btn-outline btn-sm">Explore Conversations</a>
+          </div>
+        {% endfor %}
+      </section>
+    </main>
+
+    {% include '_right_sidebar.html' %}
+  </div>
+{% endblock %}
